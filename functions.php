@@ -154,9 +154,9 @@ function disable_emojis_tinymce($plugins)
 {
     if (is_array($plugins)) {
         return array_diff($plugins, ['wpemoji']);
-    } else {
-        return [];
     }
+
+    return [];
 }
 
 if (!function_exists('theme_wp_debug')) {
@@ -198,7 +198,7 @@ if (!function_exists('vite_assets')) {
         // theme_wp_debug(var_dump($manifest, true));
 
         if (!array_key_exists($path, $manifest)) {
-            throw new Exception("Unable to locate asset file: {$path}. Please check your ".'vite output paths and try again.', $manifest);
+            throw new Exception("Unable to locate asset file: {$path}. Manifest contents: ".json_encode($manifest));
         }
 
         $filePath = $assetFolder.'/'.$manifest[$path]['file'];
@@ -381,9 +381,9 @@ function theme_get_post_template($wpQueryArgs = null, $full = true, $yoastSeo = 
 
     if ($yoastSeo) {
         return ['template' => $template, 'yoast_head' => $yoast_head];
-    } else {
-        return $template;
     }
+
+    return $template;
 }
 
 function get_post_by_id($data)
