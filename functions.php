@@ -40,7 +40,7 @@ function theme_resize_img_src($src, $size = 500)
 /* Exclude Pages from search */
 function remove_pages_from_search($query)
 {
-    if ($query->is_search) {
+    if (!is_admin() && $query->is_main_query() && $query->is_search()) {
         $query->set('post_type', 'post');
     }
 
