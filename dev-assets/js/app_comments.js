@@ -1,6 +1,4 @@
 
-/* global A309TH */
-
 // Document Ready
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -8,7 +6,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const commentFormEl = document.getElementById('commentform');
 
     const showCommentsBtn = document.getElementById('comments-show-btn');
-    const postId = document.querySelector('article').dataset.id;
+    const article = document.querySelector('article');
+    if (!commentsEl || !article) return;
+    const postId = article.dataset.id;
 
     let commentsList = null;
     let commentsShowMoreBtn = null;
@@ -19,14 +19,15 @@ document.addEventListener("DOMContentLoaded", function () {
         // Add event on comments show
         if (showCommentsBtn)
             showCommentsBtn.addEventListener('click', showCommentsFn);
-        commentFormEl.addEventListener('submit', sumbitComment);
+        if (commentFormEl)
+            commentFormEl.addEventListener('submit', sumbitComment);
     };
 
     const commentsRemoveShowMoreBtn = () => {
         if (commentsShowMoreBtn) {
             commentsShowMoreBtn.removeEventListener('click', showMoreCommentsFn);
             commentsEl.removeChild(commentsShowMoreBtn);
-            commentsShowMoreBt = null;
+            commentsShowMoreBtn = null;
         }
 
     };
@@ -106,7 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
             commentList.insertBefore(newCom, commentList.firstChild);
         } else {
             const cancelLink = document.getElementById('cancel-comment-reply-link');
-            cancelLink.click();
+            if (cancelLink) cancelLink.click();
             let commentParent = document.getElementById(`comment-${comment.comment_parent}`);
             let children = commentParent.querySelector('ol.children');
             if (!children) {
@@ -114,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 children.classList.add('children');
                 commentParent.appendChild(children);
             }
-            commentList.insertBefore(newCom, commentList.firstChild);
+            children.appendChild(newCom);
             newCom.scrollIntoView();
         }
         return newCom;
@@ -172,15 +173,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const sumbitComment = async (e) => {
 
         e.preventDefault();
-        delAlertBox();
+        window.A309TH.delAlertBox();
         const respondEl = document.getElementById('respond');
-        const spinner = addSimpleSpinner(respondEl, false);
+        const spinner = window.A309TH.addSimpleSpinner(respondEl, false);
 
         const commentform = commentFormEl;
         const formdata = new URLSearchParams(new FormData(commentform));
 
 
-        var formurl = commentform.getAttribute('action');
+        const formurl = commentform.getAttribute('action');
         //Post Form with data
 
         const response = await fetch(formurl, {
@@ -192,13 +193,11 @@ document.addEventListener("DOMContentLoaded", function () {
             },
             body: formdata // body data type must match "Content-Type" header
         });
-        let alert = null;
         if (response.ok) {
             const data = await response.json();
 
             if (data.error) {
-                alert = alertBox('error', `&#x26A0; ${data.msg}`);
-                respondEl.appendChild(alert);
+                respondEl.appendChild(window.A309TH.alertBox('error', `&#x26A0; ${data.msg}`));
             } else {
                 const commentList = document.getElementById('comment-list');
                 const approved = parseInt(data.comment.comment_approved) === 1;
@@ -206,25 +205,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (commentList) {
                     const com = addCommentToDOM(data.comment);
                     if (!approved) {
-                        alert = alertBox('info', notApprovedText);
-                        com.appendChild(alert);
+                        com.appendChild(window.A309TH.alertBox('info', notApprovedText));
                     }
                 } else {
                     if (approved) {
-                        alert = alertBox('success', 'Comment was posted');
+                        respondEl.appendChild(window.A309TH.alertBox('success', 'Comment was posted'));
                     } else {
-                        alert = alertBox('info', notApprovedText);
+                        respondEl.appendChild(window.A309TH.alertBox('info', notApprovedText));
                     }
-                    respondEl.appendChild(alert);
                 }
             }
 
         } else {
-            alert = alertBox('error', '&#x26A0; HTTP fetch error, API down!');
-            respondEl.appendChild(alert);
+            respondEl.appendChild(window.A309TH.alertBox('error', '&#x26A0; HTTP fetch error, API down!'));
         }
 
-        delSimpleSpinner(spinner);
+        window.A309TH.delSimpleSpinner(spinner);
 
     };
 

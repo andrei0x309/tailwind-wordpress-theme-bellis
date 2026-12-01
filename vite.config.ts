@@ -3,7 +3,7 @@ import { defineConfig, createLogger } from 'vite';
 import path from 'path';
 import tailwindcss from '@tailwindcss/vite'
 
-const bannerText = fs.readFileSync(path.resolve(__dirname, 'dev-assets/css/template-header.css'), 'utf-8');
+const bannerText = fs.readFileSync(path.resolve(import.meta.dirname, 'dev-assets/css/template-header.css'), 'utf-8');
 
 const logger = createLogger();
 const originalWarning = logger.warn;
@@ -30,19 +30,19 @@ export default defineConfig({
     rollupOptions: {
       input: {
         // Define each JS file that needs to be a separate output bundle as an entry point
-        'js/app': path.resolve(__dirname, 'dev-assets/js/app.js'),
-        'js/app_index': path.resolve(__dirname, 'dev-assets/js/app_index.js'),
-        'js/app_comments': path.resolve(__dirname, 'dev-assets/js/app_comments.js'),
+        'js/app': path.resolve(import.meta.dirname, 'dev-assets/js/app.js'),
+        'js/app_index': path.resolve(import.meta.dirname, 'dev-assets/js/app_index.js'),
+        'js/app_comments': path.resolve(import.meta.dirname, 'dev-assets/js/app_comments.js'),
 
         // Define each SCSS file that needs to be a separate CSS output as an entry point
         // Vite will handle compilation and output .css files (and tiny .js entry files)
-        'css/tailwind': path.resolve(__dirname, 'dev-assets/css/tailwind.css'),
-        'css/style': path.resolve(__dirname, 'dev-assets/scss/app.scss'), // Outputs style.css and style.<hash>.css
-        'css/post-list': path.resolve(__dirname, 'dev-assets/scss/base/post-list.scss'), // Outputs css/post-list.css and css/post-list.<hash>.css
-        'css/search-results': path.resolve(__dirname, 'dev-assets/scss/search-results.scss'), // etc.
-        'css/page-offline': path.resolve(__dirname, 'dev-assets/scss/page-offline.scss'),
-        'css/404': path.resolve(__dirname, 'dev-assets/scss/404.scss'),
-        'css/single': path.resolve(__dirname, 'dev-assets/scss/single.scss'),
+        'css/tailwind': path.resolve(import.meta.dirname, 'dev-assets/css/tailwind.css'),
+        'css/style': path.resolve(import.meta.dirname, 'dev-assets/scss/app.scss'), // Outputs style.css and style.<hash>.css
+        'css/post-list': path.resolve(import.meta.dirname, 'dev-assets/scss/base/post-list.scss'), // Outputs css/post-list.css and css/post-list.<hash>.css
+        'css/search-results': path.resolve(import.meta.dirname, 'dev-assets/scss/search-results.scss'), // etc.
+        'css/page-offline': path.resolve(import.meta.dirname, 'dev-assets/scss/page-offline.scss'),
+        'css/404': path.resolve(import.meta.dirname, 'dev-assets/scss/404.scss'),
+        'css/single': path.resolve(import.meta.dirname, 'dev-assets/scss/single.scss'),
 
         // If 'dev-assets/css/template-header.css' needs to be a separate entry point
         // 'template-header': path.resolve(__dirname, 'dev-assets/css/template-header.css'),

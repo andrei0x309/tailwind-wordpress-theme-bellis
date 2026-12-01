@@ -1,8 +1,6 @@
 <?php
 
-$style = '<style>'.
-file_get_contents(__DIR__.vite_assets('/dev-assets/scss/404.scss'))
-.'</style>';
+$style = '<link rel="stylesheet" href="'.esc_url(vite_assets('dev-assets/scss/404.scss')).'">';
 
 get_header(null, ['head_aditional_code' => $style]); ?>
 

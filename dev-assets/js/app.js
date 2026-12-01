@@ -4,7 +4,6 @@ import { LuminousGallery } from 'luminous-lightbox';
 
 let searchModalOpen = false;
 let loaderFired = false;
-let isSwitchingTheme = false;
 
 const initLightbox = () => {
     new LuminousGallery(document.querySelectorAll("a.lightbox"),
@@ -42,7 +41,7 @@ const closeSearchModal = () => {
     if (searchModalOpen) {
         const searchModal = document.getElementById('full-search-modal');
         document.getElementById('search-close-btn').removeEventListener('click', closeSearchModal);
-        document.getElementById('menu-search-from').removeEventListener('menu-search-from', searchAddSpinner);
+        document.getElementById('menu-search-from').removeEventListener('submit', searchAddSpinner);
         searchModalOpen = false;
         searchModal.style.animation = 'search-modal-close 0.4s linear forwards';
         searchModal.addEventListener('animationend', () => {
@@ -99,7 +98,7 @@ const alertBox = (alertClass = 'error', alertMsg = '') => {
     return alertBox;
 };
 
-const showNavigateToPage = _ => {
+const showNavigateToPage = () => {
     if (!loaderFired) {
         const body = document.getElementsByTagName('body')[0];
         const barLoader = document.createElement('div');
@@ -115,16 +114,16 @@ const showNavigateToPage = _ => {
     }
 };
 
-const removeNavigateToPage = _ => {
+const removeNavigateToPage = () => {
     const barLoader = document.getElementById('navigation-loader');
     if (barLoader) {
         barLoader.parentElement.removeChild(barLoader);
-        const main = document.getElementById('main');
-        if (main) main.style.opacity = 1;
-        const spinnerTag = document.getElementById('navigation-loader');
-        if (spinnerTag) spinnerTag.parentElement.removeChild(spinnerTag);
-        loaderFired = false;
     }
+    const spinnerTag = document.querySelector('.nav-spinner');
+    if (spinnerTag) spinnerTag.parentElement.removeChild(spinnerTag);
+    const main = document.getElementById('main');
+    if (main) main.style.opacity = 1;
+    loaderFired = false;
 };
 
 const themeSwitch = () => {
@@ -138,37 +137,25 @@ const themeSwitch = () => {
     </svg>`;
 
 
-    if (!isSwitchingTheme) {
-        const isDarkmode = document.documentElement.classList.contains("dark");
-        isSwitchingTheme = true;
-        const svg = document.getElementById('svg-theme-switch');
-        let fetchUrl;
-        if (isDarkmode) {
-            svg.classList.add('-translate-x-2');
-            svg.classList.remove('translate-x-full');
-            document.documentElement.classList.remove('dark');
-            fetchUrl = `${window.location.origin}/wp-json/theme/v1/theme-switch/light/`;
-            setTimeout(() => {
-                svg.innerHTML = darkIcon;
-            }, 200);
-        } else {
-            svg.classList.remove('-translate-x-2');
-            svg.classList.add('translate-x-full');
-            document.documentElement.classList.add('dark');
-            fetchUrl = `${window.location.origin}/wp-json/theme/v1/theme-switch/dark/`;
-            setTimeout(() => {
-                svg.innerHTML = lightIcon;
-            }, 200);
-        }
-        fetch(fetchUrl, {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        });
-        isSwitchingTheme = false;
+    const isDarkmode = document.documentElement.classList.contains("dark");
+    const svg = document.getElementById('svg-theme-switch');
+    if (!svg) return;
 
+    const color = isDarkmode ? 'light' : 'dark';
+    document.documentElement.classList.toggle('dark', color === 'dark');
+    if (color === 'dark') {
+        svg.classList.remove('-translate-x-2');
+        svg.classList.add('translate-x-full');
+    } else {
+        svg.classList.add('-translate-x-2');
+        svg.classList.remove('translate-x-full');
     }
 
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `theme_color=${color}; Max-Age=31556926; Path=/; SameSite=Lax${secure}`;
+    setTimeout(() => {
+        svg.innerHTML = color === 'dark' ? lightIcon : darkIcon;
+    }, 200);
 };
 
 
@@ -188,39 +175,5 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById('theme-switch').addEventListener('click', themeSwitch);
 
     window.addEventListener("beforeunload", showNavigateToPage);
-});
-
-window.addEventListener('load', () => {
-    if (window.performance && performance.getEntriesByType) {
-        const navigationEntries = performance.getEntriesByType('navigation');
-
-        if (navigationEntries.length > 0) {
-            const navigationType = navigationEntries[0].type;
-
-            if (navigationType === 'back_forward') {
-                const referrer = document.referrer;
-                if (referrer) {
-                    try {
-                        const referrerUrl = new URL(referrer);
-                        const currentDomain = window.location.hostname;
-                        const referrerDomain = referrerUrl.hostname;
-                        if (referrerDomain !== currentDomain) {
-                            removeNavigateToPage();
-                        } else {
-                            console.log('User pressed back from the same domain.');
-                        }
-                    } catch (e) {
-                        console.log('Referrer is not a standard URL:', referrer);
-                    }
-
-                } else {
-                    console.log('Referrer is empty.');
-                }
-            } else {
-                console.log('Navigation Type:', navigationType); // e.g., 'navigate', 'reload'
-            }
-        }
-    } else {
-        console.warn('Navigation Timing API not supported in this browser.');
-    }
+    window.addEventListener('pageshow', removeNavigateToPage);
 });

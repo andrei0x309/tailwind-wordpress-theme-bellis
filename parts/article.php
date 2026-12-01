@@ -82,7 +82,7 @@ echo '</div>'; ?>
      <?php
      }    */
 
-     if (function_exists('ADDTOANY_SHARE_SAVE_KIT' && !$isPage)) {
+     if (function_exists('ADDTOANY_SHARE_SAVE_KIT') && !$isPage) {
          ADDTOANY_SHARE_SAVE_KIT([
              'buttons' => [
                  'twitter',

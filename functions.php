@@ -393,13 +393,6 @@ function get_post_by_id($data)
     $wp_query->is_singular = true;
     $withcomments = true;
 
-    $data['user_id'] = intval($data['user_id']);
-    $user_id = $data['user_id'] > 0 ? $data['user_id'] : 0;
-
-    global $current_user;
-    $current_user = new stdClass();
-    $current_user->ID = $user_id;
-
     $args = [
         'post_type' => 'post',
         'post_status' => 'publish',
@@ -526,15 +519,12 @@ function theme_is_dark()
 
 function theme_set_theme_cookie($data)
 {
-    if (!in_array($data['color'], ['light', 'dark'])) {
+    if (!in_array($data['color'], ['light', 'dark'], true)) {
         $data['color'] = 'light';
     }
-    if (isset($_COOKIE['theme_color'])) {
-        unset($_COOKIE['theme_color']);
-    }
-    setcookie('theme_color', $data['color'], time() + 31556926, '/', '', true); // 1 year
+    setcookie('theme_color', $data['color'], time() + 31556926, '/', '', is_ssl()); // 1 year
 
-    wp_send_json(['result' => $_COOKIE['theme_color']]);
+    wp_send_json(['result' => $data['color']]);
 }
 
 function theme_login_logo()

@@ -1,6 +1,4 @@
 
-/* global SyntaxHighlighter */
-
 // Document Ready
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -12,25 +10,14 @@ document.addEventListener("DOMContentLoaded", function () {
     window.A309TH.fetchPostsOffset = 6;
 
     // Add Load More Events
-    window.A309TH.postsRemoveShowMoreBtn.addEventListener('click', loadMorePosts);
+    if (window.A309TH.postsRemoveShowMoreBtn) {
+        window.A309TH.postsRemoveShowMoreBtn.addEventListener('click', loadMorePosts);
+    }
 
     // Add Open Post Event
     //modifyEventForOpenPost(['.read-more', '.post-image-link', '.blog-post-title-link' ]);
 
 });
-
-const modifyEventForOpenPost = (selectors = [], remove = false) => {
-    for (const selector of selectors) {
-        document.querySelectorAll(selector).forEach(
-            (node) => {
-                if (!remove) node.addEventListener('click', openPost);
-                else node.removeEventListener('click', openPost);
-            });
-    }
-};
-
-
-
 
 const fetchPosts = async (offset = 0, perPage = 0) => {
     // fetch posts 
