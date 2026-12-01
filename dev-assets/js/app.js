@@ -5,6 +5,14 @@ import { LuminousGallery } from 'luminous-lightbox';
 let searchModalOpen = false;
 let loaderFired = false;
 
+const darkIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+    </svg>`;
+
+const lightIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+    </svg>`;
+
 const initLightbox = () => {
     new LuminousGallery(document.querySelectorAll("a.lightbox"),
         { arrowNavigation: true },
@@ -126,36 +134,23 @@ const removeNavigateToPage = () => {
     loaderFired = false;
 };
 
-const themeSwitch = () => {
-
-    const darkIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-    </svg>`;
-
-    const lightIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-    </svg>`;
-
-
-    const isDarkmode = document.documentElement.classList.contains("dark");
+const syncThemeSwitch = () => {
     const svg = document.getElementById('svg-theme-switch');
     if (!svg) return;
 
-    const color = isDarkmode ? 'light' : 'dark';
+    const isDarkmode = document.documentElement.classList.contains('dark');
+    svg.classList.toggle('-translate-x-2', !isDarkmode);
+    svg.classList.toggle('translate-x-full', isDarkmode);
+    svg.innerHTML = isDarkmode ? lightIcon : darkIcon;
+};
+
+const themeSwitch = () => {
+    const color = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
     document.documentElement.classList.toggle('dark', color === 'dark');
-    if (color === 'dark') {
-        svg.classList.remove('-translate-x-2');
-        svg.classList.add('translate-x-full');
-    } else {
-        svg.classList.add('-translate-x-2');
-        svg.classList.remove('translate-x-full');
-    }
 
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `theme_color=${color}; Max-Age=31556926; Path=/; SameSite=Lax${secure}`;
-    setTimeout(() => {
-        svg.innerHTML = color === 'dark' ? lightIcon : darkIcon;
-    }, 200);
+    setTimeout(syncThemeSwitch, 200);
 };
 
 
@@ -171,6 +166,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.A309TH.initLightbox = initLightbox;
 
     window.A309TH.initLightbox();
+    syncThemeSwitch();
     document.getElementById('menu-search-btn').addEventListener('click', showSearchModal);
     document.getElementById('theme-switch').addEventListener('click', themeSwitch);
 

@@ -28,6 +28,7 @@ Minimal theme focused on performance.
 - Responsive
 - Lightweight & Fast
 - Light / Dark Mode
+- Cache-compatible theme preference
 - Native lazy load
 - Dynamic feature image request size from CDN based on display size
 

@@ -2,6 +2,12 @@
 <html <?php language_attributes(); ?> <?php if (theme_is_dark()) { ?>class="dark" <?php } ?>>
 
 <head>
+  <script>
+    (() => {
+      const match = document.cookie.match(/(?:^|;\s*)theme_color=(dark|light)(?:;|$)/);
+      document.documentElement.classList.toggle('dark', match ? match[1] === 'dark' : false);
+    })();
+  </script>
   <link rel="stylesheet" href="<?php echo vite_assets('dev-assets/css/tailwind.css'); ?>" />
   <link rel="stylesheet" href="<?php echo vite_assets('dev-assets/scss/app.scss'); ?>" />
   <meta charset="<?php bloginfo('charset'); ?>">
